@@ -40,6 +40,13 @@ When(
 );
 
 When(
+  'I run the crawl command with title text {string}',
+  function (this: { result?: CommandResult }, text: string) {
+    this.result = runCli(['crawl', '--title-text', text]);
+  }
+);
+
+When(
   'I run the crawl command with title filter {string} and ranking {string}',
   function (this: { result?: CommandResult }, filter: string, ranking: string) {
     this.result = runCli([
@@ -97,6 +104,15 @@ Then(
   function (this: { result?: CommandResult }, count: number) {
     for (const entry of parseOutput(this.result).stdout) {
       assert.ok(countWords(String(entry.title)) <= count);
+    }
+  }
+);
+
+Then(
+  'the crawl output should contain only titles with the exact case-sensitive substring {string}',
+  function (this: { result?: CommandResult }, text: string) {
+    for (const entry of parseOutput(this.result).stdout) {
+      assert.ok(String(entry.title).includes(text));
     }
   }
 );
