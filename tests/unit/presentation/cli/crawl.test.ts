@@ -14,6 +14,7 @@ type CrawlCommandTestCase = {
     maxEntries: number;
     sortBy?: 'comments' | 'points';
     titleWords?: { operator: 'gt' | 'le'; value: number };
+    titleWordsText?: string;
   };
 };
 
@@ -23,6 +24,47 @@ function createCrawler(entries: HNEntry[] = []): CrawlerPort {
 
 describe('Crawl command unit test', () => {
   const testCases: CrawlCommandTestCase[] = [
+    {
+      should: 'pass the exact title text to the crawler',
+      when: 'the title text option is supplied',
+      entries: [],
+      expectedOutput: '[]',
+      args: ['--title-text', 'Some exact text'],
+      expectedRequest: {
+        maxEntries: config.maxEntriesToFetch,
+        titleWordsText: 'Some exact text',
+      },
+    },
+    {
+      should: 'pass an explicit empty title text to the crawler',
+      when: 'the title text option is supplied empty',
+      entries: [],
+      expectedOutput: '[]',
+      args: ['--title-text', ''],
+      expectedRequest: {
+        maxEntries: config.maxEntriesToFetch,
+        titleWordsText: '',
+      },
+    },
+    {
+      should: 'pass title text with existing filter and ranking options',
+      when: 'title text, title words, and points ranking are supplied',
+      entries: [],
+      expectedOutput: '[]',
+      args: [
+        '--title-text',
+        'Mixed Case',
+        '--title-words',
+        'gt:9',
+        '--top-points',
+      ],
+      expectedRequest: {
+        maxEntries: config.maxEntriesToFetch,
+        sortBy: 'points',
+        titleWords: { operator: 'gt', value: 9 },
+        titleWordsText: 'Mixed Case',
+      },
+    },
     {
       should: 'display entries as a JSON array with the output fields',
       when: 'no crawl options are supplied',

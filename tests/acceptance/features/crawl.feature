@@ -28,6 +28,7 @@ Feature: Crawl Hacker News stories
     Given the configured acceptance crawl URL is available
     When I run the crawl command with title text "the"
     Then the crawl output should contain only titles with the exact case-sensitive substring "the"
+    And the crawl output should contain at least one entry
     And the crawl output should preserve source order
     And the crawl exit code should be 0
 

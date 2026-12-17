@@ -16,16 +16,15 @@ export function createCrawlCommand(crawler: CrawlerPort): Command {
   command
     .option('--top-comments', 'Sort by number of comments descending')
     .option('--top-points', 'Sort by points descending')
-    .option(
-      '--title-words <rule>',
-      'Filter by title word count (gt:N or le:N)'
-    );
+    .option('--title-words <rule>', 'Filter by title word count (gt:N or le:N)')
+    .option('--title-text <text>', 'Filter by case-sensitive title text');
 
   command.action(
     async (options: {
       topComments?: boolean;
       topPoints?: boolean;
       titleWords?: string;
+      titleText?: string;
     }) => {
       try {
         if (options.topComments && options.topPoints) {
@@ -43,6 +42,7 @@ export function createCrawlCommand(crawler: CrawlerPort): Command {
               ? 'comments'
               : undefined,
           titleWords,
+          titleWordsText: options.titleText,
         });
         console.log(
           JSON.stringify(

@@ -111,9 +111,21 @@ Then(
 Then(
   'the crawl output should contain only titles with the exact case-sensitive substring {string}',
   function (this: { result?: CommandResult }, text: string) {
-    for (const entry of parseOutput(this.result).stdout) {
+    const entries = parseOutput(this.result).stdout;
+    for (const entry of entries) {
       assert.ok(String(entry.title).includes(text));
     }
+    assert.ok(
+      entries.length > 0,
+      `Expected a title containing ${JSON.stringify(text)}`
+    );
+  }
+);
+
+Then(
+  'the crawl output should contain at least one entry',
+  function (this: { result?: CommandResult }) {
+    assert.ok(parseOutput(this.result).stdout.length > 0);
   }
 );
 

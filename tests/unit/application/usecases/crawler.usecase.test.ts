@@ -40,6 +40,7 @@ describe('CrawlerUseCase Unit Test', () => {
         maxEntries: 30,
         sortBy: 'points',
         titleWords: { operator: 'gt', value: 5 },
+        titleWordsText: 'Mixed Case',
       },
       expectedEntries: filteredEntries,
     },
@@ -53,6 +54,7 @@ describe('CrawlerUseCase Unit Test', () => {
         maxEntries: 30,
         sortBy: 'comments',
         titleWords: { operator: 'le', value: 5 },
+        titleWordsText: '',
       },
       expectedEntries: [],
     },
@@ -84,6 +86,7 @@ describe('CrawlerUseCase Unit Test', () => {
       expect(create).toHaveBeenCalledWith({
         sortBy: request.sortBy,
         titleWords: request.titleWords,
+        titleWordsText: request.titleWordsText,
       });
       expect(applyPipeline).toHaveBeenCalledOnce();
       const stream = applyPipeline.mock.calls[0][0];
@@ -122,6 +125,7 @@ describe('CrawlerUseCase Unit Test', () => {
     expect(create).toHaveBeenCalledWith({
       sortBy: 'comments',
       titleWords: undefined,
+      titleWordsText: undefined,
     });
     expect(fetchEntries).toHaveBeenCalledOnce();
     expect(fetchEntries).toHaveBeenCalledWith(30);
@@ -147,6 +151,11 @@ describe('CrawlerUseCase Unit Test', () => {
     ).rejects.toThrow('source failed');
     expect(fetchEntries).toHaveBeenCalledOnce();
     expect(create).toHaveBeenCalledOnce();
+    expect(create).toHaveBeenCalledWith({
+      sortBy: 'comments',
+      titleWords: undefined,
+      titleWordsText: undefined,
+    });
   });
 
   it('should propagate a pipeline error', async () => {
@@ -165,6 +174,7 @@ describe('CrawlerUseCase Unit Test', () => {
     expect(create).toHaveBeenCalledWith({
       sortBy: 'comments',
       titleWords: undefined,
+      titleWordsText: undefined,
     });
   });
 });
