@@ -4,7 +4,7 @@
 
 ## Purpose
 
-A standalone CLI that retrieves up to the first 30 Hacker News entries (rank, title, points, comments), optionally filters by title word count, optionally ranks by comments or points, and records crawl usage in SQLite for display through the usage command.
+A standalone CLI that retrieves up to the first 30 Hacker News entries (rank, title, points, comments), optionally filters by title word count or case-sensitive title text, optionally ranks by comments or points, and records crawl usage in SQLite for display through the usage command.
 
 ## Principles
 
@@ -44,7 +44,9 @@ hn-crawler/
 │   │   │   ├── factory/factory.ts
 │   │   │   ├── operators/
 │   │   │   ├── orchestrator/async.pipe.ts
-│   │   │   └── steps/filter-title-words.step.ts
+│   │   │   └── steps/
+│   │   │       ├── filter-title-words.step.ts
+│   │   │       └── filter-title-word-text.ts
 │   │   ├── ports/in/
 │   │   ├── ports/out/
 │   │   └── usecases/
@@ -96,10 +98,10 @@ The web adapter uses `hn-http.client.ts`, `hn-crawler.parser.ts`, and `hn-web.ad
 | `src/domain`                            | Pure core: entities, value objects, and policies such as title-word predicates. No external dependencies; unaware of streams, HTTP, databases or the CLI.         |
 | `src/application`                       | Crawler and usage-query use cases coordinate ports, mapping, and pipeline behavior without depending on infrastructure or presentation.                           |
 | `src/application/ports`                 | Interfaces that decouple the crawler use case from entry-source and pipeline implementations.                                                                     |
-| `src/application/pipeline`              | Async stream building blocks: `pipeAsync`, lazy `filter`, bounded `topK`, configured title filters, and the pipeline factory.                                     |
+| `src/application/pipeline`              | Async stream building blocks: `pipeAsync`, lazy `filter`, bounded `topK`, configured title-word and title-text filters, and the pipeline factory.                 |
 | `src/application/pipeline/orchestrator` | Composes asynchronous iterable steps in order.                                                                                                                    |
-| `src/application/pipeline/steps`        | Single-responsibility asynchronous steps configured with domain policies.                                                                                         |
-| `src/application/pipeline/factory`      | Creates a pipeline for the requested ranking and optional title-word filter.                                                                                      |
+| `src/application/pipeline/steps`        | Single-responsibility asynchronous steps for title-word and case-sensitive title-text filtering.                                                                  |
+| `src/application/pipeline/factory`      | Creates a pipeline for requested title filters and optional ranking.                                                                                              |
 | `src/infrastructure/web`                | Native HTTP fetching, lazy HTML-to-entry parsing with Cheerio, and the adapter implementing the entry-source port.                                                |
 | `src/infrastructure/persistence`        | Usage repository, schema, database path, SQLite client, and migration setup. Drizzle ORM accesses the built-in Node SQLite driver.                                |
 | `src/config`                            | Environment-backed runtime configuration, including database path override and usage retention limit.                                                             |

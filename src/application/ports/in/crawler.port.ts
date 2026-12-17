@@ -5,6 +5,7 @@ export interface CrawlRequest {
   maxEntries: number;
   sortBy?: 'comments' | 'points';
   titleWords?: TitleWordRule;
+  titleWordsText?: string;
 }
 
 export type EntryPipeline = (
@@ -15,6 +16,7 @@ export interface PipelineFactory {
   create(config: {
     sortBy?: 'comments' | 'points';
     titleWords?: TitleWordRule;
+    titleWordsText?: string;
   }): EntryPipeline;
 }
 

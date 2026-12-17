@@ -24,6 +24,14 @@ Feature: Crawl Hacker News stories
     And the crawl output should preserve source order
     And the crawl exit code should be 0
 
+  Scenario: Filter titles by a case-sensitive substring
+    Given the configured acceptance crawl URL is available
+    When I run the crawl command with title text "the"
+    Then the crawl output should contain only titles with the exact case-sensitive substring "the"
+    And the crawl output should contain at least one entry
+    And the crawl output should preserve source order
+    And the crawl exit code should be 0
+
   Scenario: Filter long titles and rank by comments
     Given the configured acceptance crawl URL is available
     When I run the crawl command with title filter "gt:5" and ranking "comments"

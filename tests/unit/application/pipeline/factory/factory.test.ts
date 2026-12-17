@@ -8,6 +8,7 @@ type PipelineTestCase = {
   when: string;
   sortBy?: 'comments' | 'points';
   titleWords?: { operator: 'gt' | 'le'; value: number };
+  titleWordsText?: string;
   entries: HNEntry[];
   expectedRanks: number[];
 };
@@ -25,6 +26,53 @@ describe('Pipeline Factory Unit Test', () => {
   ];
 
   const testCases: PipelineTestCase[] = [
+    {
+      should: 'filter by title text and preserve source order',
+      when: 'only title text is selected',
+      titleWordsText: 'one two',
+      entries,
+      expectedRanks: [1, 2, 3],
+    },
+    {
+      should: 'apply both title filters',
+      when: 'title text and a title rule are selected',
+      titleWordsText: 'one two',
+      titleWords: { operator: 'gt', value: 2 },
+      entries,
+      expectedRanks: [1, 3],
+    },
+    {
+      should: 'filter by title text then rank by comments',
+      when: 'title text and comment ranking are selected',
+      titleWordsText: 'one',
+      sortBy: 'comments',
+      entries,
+      expectedRanks: [2, 3, 1, 4],
+    },
+    {
+      should: 'filter by title text then rank by points',
+      when: 'title text and points ranking are selected',
+      titleWordsText: 'one',
+      sortBy: 'points',
+      entries,
+      expectedRanks: [2, 3, 1, 4],
+    },
+    {
+      should: 'apply both title filters before ranking',
+      when: 'title text, a title rule, and points ranking are selected',
+      titleWordsText: 'one',
+      titleWords: { operator: 'gt', value: 2 },
+      sortBy: 'points',
+      entries,
+      expectedRanks: [3, 1],
+    },
+    {
+      should: 'retain every entry when title text is empty',
+      when: 'an explicit empty title text is selected',
+      titleWordsText: '',
+      entries,
+      expectedRanks: [1, 2, 3, 4],
+    },
     {
       should: 'filter long titles and rank by comments',
       when: 'both a title rule and comment ranking are selected',
@@ -99,6 +147,7 @@ describe('Pipeline Factory Unit Test', () => {
       createPipeline({
         sortBy: testCase.sortBy,
         titleWords: testCase.titleWords,
+        titleWordsText: testCase.titleWordsText,
       })(from(testCase.entries))
     );
     expect(result.map((entry) => entry.rank.value)).toEqual(

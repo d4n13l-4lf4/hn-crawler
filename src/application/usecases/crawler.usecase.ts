@@ -18,6 +18,7 @@ export class CrawlerUseCase implements CrawlerPort {
     const pipeline = this.pipelineFactory.create({
       sortBy: request.sortBy,
       titleWords: request.titleWords,
+      titleWordsText: request.titleWordsText,
     });
     const result: HNEntry[] = [];
     for await (const entry of pipeline(source)) {
